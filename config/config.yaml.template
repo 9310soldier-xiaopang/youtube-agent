@@ -1,0 +1,105 @@
+# YouTube视频自动化处理与发布系统 - 配置文件模板
+# 复制此文件为 config.yaml 并填入实际的API密钥
+
+# ==================== API配置 ====================
+
+# YouTube Data API密钥
+# 获取方式: https://console.cloud.google.com/
+youtube_api_key: "YOUR_YOUTUBE_API_KEY"
+
+# DeepSeek API密钥
+# 获取方式: https://platform.deepseek.com/
+deepseek_api_key: "YOUR_DEEPSEEK_API_KEY"
+deepseek_base_url: "https://api.deepseek.com"
+
+# ==================== 搜索配置 ====================
+
+search_config:
+  # 搜索关键词（必需）
+  keywords: ["财经分析", "stock market"]
+  
+  # 目标频道或关键人物（可选）
+  # 如果指定，将使用频道搜索而非关键词搜索
+  channel_name: null
+  
+  # 获取视频数量
+  top_n: 50
+  
+  # 时间范围: "today" | "week" | "month"
+  time_range: "week"
+  
+  # 最低观看量
+  min_views: 10000
+  
+  # 视频语言
+  language: "en"
+
+# ==================== 处理配置 ====================
+
+processing_config:
+  # 剪辑后的目标时长（秒）
+  target_duration: 180
+  
+  # 画面比例: "9:16" (竖屏) | "16:9" (横屏)
+  aspect_ratio: "9:16"
+  
+  # 发布平台: ["douyin", "xiaohongshu"]
+  platforms: ["douyin"]
+  
+  # 是否需要人工审核
+  need_human_review: true
+
+# ==================== 输出目录 ====================
+
+output_dirs:
+  downloads: "./downloads"
+  edited: "./edited"
+  thumbnails: "./thumbnails"
+
+# ==================== Whisper配置 ====================
+
+whisper:
+  # 模型: "tiny" | "base" | "small" | "medium" | "large-v3"
+  # 注意: large-v3 精度最高但速度最慢，建议使用"medium"
+  model: "medium"
+  
+  # 设备: "cpu" | "cuda"
+  device: "cpu"
+
+# ==================== 发布平台配置 ====================
+
+platforms:
+  douyin:
+    cookies_file: "./config/douyin_cookies.json"
+  
+  xiaohongshu:
+    cookies_file: "./config/xiaohongshu_cookies.json"
+
+# ==================== 数据库配置 ====================
+
+database:
+  path: "./video_processing.db"
+
+# ==================== 示例配置 ====================
+
+# 示例1: 搜索财经分析视频
+# search_config:
+#   keywords: ["财经分析", "investment"]
+#   top_n: 20
+#   time_range: "week"
+#   min_views: 50000
+
+# 示例2: 搜索指定频道视频
+# search_config:
+#   channel_name: "Warren Buffett"
+#   top_n: 10
+#   time_range: "month"
+#   min_views: 10000
+
+# 示例3: 搜索医学科普视频
+# search_config:
+#   keywords: ["医学科普", "health science"]
+#   top_n: 30
+#   time_range: "week"
+#   min_views: 20000
+

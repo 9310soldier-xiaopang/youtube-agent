@@ -1,0 +1,50 @@
+# YouTube视频自动化处理与发布系统 - 配置文件示例
+# 
+# 使用说明：
+# 1. 复制此文件为 config.yaml
+# 2. 填入你的真实API密钥
+# 3. config.yaml 已被 .gitignore 忽略，不会被提交到Git
+
+# API配置
+youtube_api_key: "YOUR_YOUTUBE_API_KEY_HERE"  # 从 https://console.cloud.google.com/ 获取
+deepseek_api_key: "YOUR_DEEPSEEK_API_KEY_HERE"  # 从 https://platform.deepseek.com/ 获取
+deepseek_base_url: "https://api.deepseek.com"
+
+# 搜索配置
+search_config:
+  keywords: ["python tutorial", "machine learning"]  # 搜索关键词列表
+  channel_name: null  # 可选：指定频道名或关键人物（如 "Lex Fridman"）
+  top_n: 50  # 获取前N个视频
+  time_range: "week"  # "today" | "week" | "month"
+  min_views: 10000  # 最低观看量
+  language: "en"  # 视频语言
+
+# 处理配置
+processing_config:
+  target_duration: 180  # 剪辑后的目标时长（秒）
+  aspect_ratio: "9:16"  # 画面比例（竖屏/横屏）
+  platforms: ["douyin"]  # 发布平台：["douyin", "xiaohongshu"]
+  need_human_review: true  # 是否需要人工审核
+
+# 输出目录
+output_dirs:
+  downloads: "./downloads"
+  edited: "./edited"
+  thumbnails: "./thumbnails"
+
+# Whisper配置
+whisper:
+  model: "base"  # "tiny", "base", "small", "medium", "large-v3"
+  device: "cpu"  # "cpu" or "cuda"
+
+# 发布平台配置
+platforms:
+  douyin:
+    cookies_file: "./config/douyin_cookies.json"
+  xiaohongshu:
+    cookies_file: "./config/xiaohongshu_cookies.json"
+
+# 数据库配置
+database:
+  path: "./video_processing.db"
+

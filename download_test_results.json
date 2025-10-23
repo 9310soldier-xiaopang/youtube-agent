@@ -1,0 +1,11 @@
+{
+  "test_summary": {
+    "video_downloaded": true,
+    "subtitle_downloaded": true,
+    "video_file": "./downloads/dQw4w9WgXcQ.mp4",
+    "subtitle_file": "./downloads/dQw4w9WgXcQ.en.vtt"
+  },
+  "logs": [
+    "[Download Agent] 完成: 成功 1 个，失败 0 个"
+  ]
+}

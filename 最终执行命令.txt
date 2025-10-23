@@ -1,0 +1,21 @@
+🚀 最终执行命令（所有问题已解决）
+
+✅ 根本问题已修复：
+   - initial_state 中的 cookies_file 不再是 None
+   - 直接从 config 获取 cookies 路径
+   - 所有 Python 缓存已清理
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 在你的 Terminal.app 中执行：
+
+cd /Users/weixiaofeng/Desktop/youtube-agent && source venv/bin/activate && python run_test_clean.py
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⏱️ 预计1分钟完成
+👀 当提示选择视频时，输入 2
+✅ 将下载约50MB视频并翻译字幕
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+

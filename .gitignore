@@ -1,0 +1,77 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 敏感配置文件（包含API密钥）
+config/config.yaml
+config/*_cookies.json
+
+# Cookies 文件
+*_cookies.txt
+youtube_cookies.txt
+
+# Chrome 用户数据目录和浏览器数据
+chrome_user_data/
+browser_data/
+chrome_user_data_test/
+
+# 数据库
+*.db
+*.sqlite
+*.sqlite3
+
+# 下载和输出文件
+downloads/
+edited/
+thumbnails/
+*.mp4
+*.mp3
+*.wav
+*.srt
+*.vtt
+
+# 日志
+*.log
+session_log_*.txt
+
+# macOS
+.DS_Store
+
+# 临时文件
+*.tmp
+*.temp
+
+# 测试结果文件
+test_translation_result_*.txt
+test_workflow_real_results.json

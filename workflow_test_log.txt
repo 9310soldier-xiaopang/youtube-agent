@@ -1,0 +1,124 @@
+[Download Agent] yt-dlp执行失败: ERROR: [youtube] dxeCH2duhMo: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+[Download Agent] 下载失败 dxeCH2duhMo: yt-dlp执行失败: ERROR: [youtube] dxeCH2duhMo: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+
+================================================================================
+  Phase 1+2 端到端测试
+  流程: Orchestrator → Crawler → Download → [路由] → Translation
+================================================================================
+
+📋 测试配置:
+  关键词: ['LLM', 'agent', 'RAG', 'memory']
+  测试模式: 自动选择1个视频（快速测试）
+
+================================================================================
+  Phase 1: 视频元数据获取
+================================================================================
+
+[Step 1/6] Orchestrator Agent...
+✅ 搜索策略: by_keywords
+
+[Step 2/6] YouTube Crawler Agent...
+
+[YouTube Crawler] 搜索配置:
+  关键词: LLM agent RAG memory
+  第一阶段上限: 200 个（用于筛选）
+  筛选后目标: 5 个
+  每页数量: 50 个
+  时间范围: 2025-09-22T10:49:09.468212Z
+
+[YouTube API] 🔵 第1页 - search().list():
+  本页获取: 50 个
+  已获取: 0 个
+[YouTube API] 🟢 第1页: +15 个ID (总计: 15)
+[YouTube API] ✅ 已到达最后一页
+
+[YouTube API] ✅ 分页完成: 共获取 15 个视频ID
+
+[YouTube API] 🔵 获取视频详情:
+  总ID数量: 15
+  批次大小: 50
+
+  第1/1批: 15 个ID
+  第1批响应: 15 个视频
+
+[YouTube API] ✅ 详情获取完成: 15 个视频
+
+  示例视频（前3个）:
+    1. The Most Profitable AI Skill in 2026 (RAG Masterclass) | 观看: 18,875
+    2. AI Agent Memory: Building Self-Improving Agents | 观看: 3,392
+    3. Long Term Memory + RAG + MCP + LangGraph = The Key To Powerf | 观看: 1,092
+
+[筛选] 开始筛选，最低观看量要求: 500
+[筛选] 结果: 15 个 → 4 个（过滤了 11 个）
+
+[YouTube Crawler] ✅ 最终返回: 4 个视频
+✅ 获取 4 个候选视频
+
+[Step 3/6] Human Review 1 (自动模式)...
+
+================================================================================
+  Human Review 1 - 自动模式（选择前1个视频）
+================================================================================
+
+找到 4 个候选视频，自动选择前1个:
+
+✅ 1. The Most Profitable AI Skill in 2026 (RAG Masterclass)
+   视频ID: dxeCH2duhMo
+   时长: 96:58
+✅ 选择 1 个视频
+
+================================================================================
+  Phase 2: 视频下载与处理
+================================================================================
+
+[Step 4/6] Download Agent...
+
+[Download Agent] 准备下载 1 个视频...
+
+================================================================================
+[1/1] 下载视频: The Most Profitable AI Skill in 2026 (RAG Masterclass)
+视频ID: dxeCH2duhMo
+================================================================================
+
+⬇️  开始下载...
+❌ 下载失败: yt-dlp执行失败: ERROR: [youtube] dxeCH2duhMo: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+
+
+================================================================================
+下载任务完成
+  成功: 0 个
+  失败: 1 个
+================================================================================
+
+✅ 下载完成
+
+[Step 5/6] 条件路由检查...
+
+[条件路由] ⚠️  检测到无字幕视频 → 需要Whisper转录（暂未实现）
+
+[Step 6/6] Whisper转录...
+⚠️  Whisper转录功能暂未实现，跳过
+   （后续实现后会在这里调用Transcription Agent）
+
+================================================================================
+  端到端测试结果
+================================================================================
+
+📊 处理结果:
+  视频: The Most Profitable AI Skill in 2026 (RAG Masterclass)
+  视频ID: dxeCH2duhMo
+
+🔍 数据完整性验证:
+  ❌ video_file: 缺失
+  ❌ subtitle_file: 缺失
+  ❌ chinese_subtitle_file: 缺失
+
+================================================================================
+  测试总结
+================================================================================
+
+⚠️  部分步骤失败
+
+📁 详细结果已保存到: workflow_phase1_2_test_results.json

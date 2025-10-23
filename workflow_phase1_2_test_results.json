@@ -1,0 +1,29 @@
+{
+  "test_summary": {
+    "phase1_completed": true,
+    "phase2_download_completed": false,
+    "phase2_translation_completed": false,
+    "routing_decision": "transcribe_placeholder",
+    "all_passed": false
+  },
+  "final_state": {
+    "video_id": "dxeCH2duhMo",
+    "title": "The Most Profitable AI Skill in 2026 (RAG Masterclass)",
+    "video_file": null,
+    "subtitle_file": null,
+    "chinese_subtitle_file": null
+  },
+  "logs": [
+    "[Orchestrator] 搜索策略: by_keywords",
+    "[Orchestrator] 第一阶段搜索: 200 个视频（筛选前）",
+    "[Orchestrator] 最终目标数量: 5 个视频（筛选后）",
+    "[Orchestrator] 分页大小: 50 个/页",
+    "[Orchestrator] 时间范围: month",
+    "[Orchestrator] 最低观看量: 500",
+    "[YouTube Crawler] 找到 4 个符合条件的视频",
+    "[Human Review 1 - Auto] 自动选择了 1 个视频",
+    "[Download Agent] 下载失败 dxeCH2duhMo: yt-dlp执行失败: ERROR: [youtube] dxeCH2duhMo: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n",
+    "[Download Agent] 完成: 成功 0 个，失败 1 个",
+    "[Router] 无字幕，需要转录节点（暂未实现）"
+  ]
+}

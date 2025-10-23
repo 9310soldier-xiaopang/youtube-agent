@@ -1,0 +1,108 @@
+{
+  "test_summary": {
+    "phase": "Phase 1 Complete Test",
+    "total_candidates": 4,
+    "user_selected": 2,
+    "search_keywords": [
+      "LLM",
+      "agent",
+      "RAG",
+      "memory"
+    ],
+    "max_search_results": 200,
+    "top_n": 5,
+    "min_views": 500
+  },
+  "candidate_videos": [
+    {
+      "video_id": "dxeCH2duhMo",
+      "title": "The Most Profitable AI Skill in 2026 (RAG Masterclass)",
+      "channel": "Jack Roberts",
+      "description": "📈 Make Money with AI Systems (step-by-step roadmap): https://bit.ly/4nKx261\n🔮 Get an AI Diagnostic for you business: (Teddy AI): https://teddyai.webflow.io/\n\n🤩 FREE Blueprint: https://nn9xz00q.paperform.co/\n🎙️ Glaido Waitlist: https://glaido-beta.paperform.co/\n🔥 n8n: https://n8n.partnerlinks.io/rkk4h07a86pv\n💬 Elevenlabs: elevenlabs.io/?from=partnermiller7651\n👀 Notebook LLM: https://notebooklm.google/\n🤖 ChatGPT Agents: https://platform.openai.com/agent-builder\n👾 Apify: https://apify.com/?fpr=d07xr\n🔮 Make: make.com/en/register?pc=jackroberts\n🐍 RSS: https://rss.app/?fpr=jack65\n🦸‍♂️ Supabase: https://supabase.com/\n🌲 Pinecone: https://pinecone.io\n😊 Hugging Face: https://huggingface.co/\n\nModel Name: intfloat/multilingual-e5-large-instruct\n\n\n💰 Make money with Skool: https://bit.ly/4bjjNSQ\n📈 Scale your business: https://scalewithjack.paperform.co/\n\n*Social*\n🎉 Instagram : https://www.instagram.com/jackroberts___/\n\n\n⌚️ Timestamps\n00:00 Intro\n00:37 Why RAG is so PROFITABLE \n03:54 What is RAG\n09:40 What can you RAG\n10:51 ElevenLabs RAG Agent \n13:39 Notebook LLM\n15:38 ChatGPT Agent RAG\n17:51 n8n RAG Agent (Pinecone)\n26:31 How to RAG Anything\n29:05 Scrape YouTube\n34:10 Cleanse data\n39:40 Connect Supabase\n42:40 Scrape Website + RSS\n46:35 Scrape Emails\n54:30 Scrape Meetings\n56:53 Vectorise large documents\n58:08 Query Your Vectors\n1:02:27 Postgres Chat Memory\n1:04:59 RAG Databases\n1:11:11 Level 10 Vectorisation\n1:19:01 Prompting & Queries\n1:28:35 Master Prompt\n1:34:14 Graph RAG\n1:35:36 AI System",
+      "duration": 5818,
+      "views": 18866,
+      "likes": 672,
+      "comments": 34,
+      "thumbnail": "https://i.ytimg.com/vi/dxeCH2duhMo/hqdefault.jpg",
+      "published_at": "2025-10-09T13:49:28Z",
+      "url": "https://www.youtube.com/watch?v=dxeCH2duhMo"
+    },
+    {
+      "video_id": "QrYbHesIxpw",
+      "title": "AI Agent Memory: Building Self-Improving Agents",
+      "channel": "Microsoft Developer",
+      "description": "Check out the sample code at http://aka.ms/ai-agents-beginners\n\nAI Agents have amazing capabilities of self-improvement and personalization, but these features need to be built. In this lesson, you will learn how memory management can enable your AI Agents to do amazing things for your users and understand the planning, tools and application needed to manage the different types of memory for AI Agents. \n\nChapters\n00:00 - Introduction \n01:06 - What is Memory for AI Agents?\n02:00 - Different Types of Memory \n04:10 - Methods for Storing Memory for AI Agents\n04:58 - How Memory Helps with Self-Improvement \n05:24 - Code Sample - Mem0 + Semantic Kernel + Azure AI Search \n13:02 - Wrapping Up",
+      "duration": 801,
+      "views": 3394,
+      "likes": 76,
+      "comments": 5,
+      "thumbnail": "https://i.ytimg.com/vi/QrYbHesIxpw/hqdefault.jpg",
+      "published_at": "2025-09-22T18:59:37Z",
+      "url": "https://www.youtube.com/watch?v=QrYbHesIxpw"
+    },
+    {
+      "video_id": "cZsHLYAx8Zc",
+      "title": "Long Term Memory + RAG + MCP + LangGraph = The Key To Powerful Agentic AI",
+      "channel": "Gao Dalie (高達烈)",
+      "description": "#mcp #rag #langgraph #ai #aiagent #python #llm #coding #datascience \n\nIn this Video, I have a super quick tutorial showing you how to create a multi-agent chatbot using LangGraph, MCP, RAG, and long-term memory to build a powerful agent chatbot for your business or personal use.\n\nTimestep :\n00:00 - Ai Agent Combination\n01:18 - Chatbot Demo\n03:29 - Let's start Coding\n04:10 - MCP config Json\n05:10 - History Conversation Agent\n06:24 - Agent Supervisor \n09:00 - Ai Agents (web scraper + file operation)\n11:40 - Conclusion",
+      "duration": 745,
+      "views": 1092,
+      "likes": 38,
+      "comments": 7,
+      "thumbnail": "https://i.ytimg.com/vi/cZsHLYAx8Zc/hqdefault.jpg",
+      "published_at": "2025-09-24T13:19:34Z",
+      "url": "https://www.youtube.com/watch?v=cZsHLYAx8Zc"
+    },
+    {
+      "video_id": "kTpaFV2Olh8",
+      "title": "Building Intelligent Memory: Graph Databases for AI Agent Context and Retrieval",
+      "channel": "GraphGeeks",
+      "description": "As AI agents become more sophisticated, their ability to maintain coherent, retrievable memory across conversations becomes critical for delivering personalized and contextually aware experiences. This talk explores how graph thinking can transform AI agent memory systems by modeling knowledge as interconnected entities and relationships rather than static text chunks.\n\nWe'll examine practical approaches for integrating graph databases into AI agent architectures, comparing direct framework integration versus tool-based approaches through the Model Context Protocol (MCP). Attendees will learn how to extract entities from conversational history, build dynamic knowledge graphs that evolve with each interaction, and implement GraphRAG patterns that enable rapid memory retrieval for agent context windows.\n\nThe session includes hands-on demonstrations using Neo4j and Dgraph as complementary graph database solutions, with concrete implementation examples in the Vercel AI SDK. By the end of this talk, developers will understand how to architect graph-powered memory systems that help AI agents maintain long-term context, discover relevant connections across conversations, and provide more intelligent, personalized responses.\n\nKey Takeaways: Graph modeling principles for AI memory, integration patterns and trade-offs, entity extraction and summarization techniques, and production-ready implementations with popular graph databases.\n\nSpeaker\nWilliam Lyon is an AI engineer at Hypermode where he works to improve the developer experience of putting AI applications into production. Previously he worked as a software developer at Neo4j and other startups. He is also the author of the book “Fullstack GraphQL Applications” and earned a masters degree in Computer Science from the University of Montana. You can find him online at lyonwj.com",
+      "duration": 3709,
+      "views": 790,
+      "likes": 39,
+      "comments": 1,
+      "thumbnail": "https://i.ytimg.com/vi/kTpaFV2Olh8/hqdefault.jpg",
+      "published_at": "2025-09-24T06:10:50Z",
+      "url": "https://www.youtube.com/watch?v=kTpaFV2Olh8"
+    }
+  ],
+  "selected_videos": [
+    {
+      "video_id": "QrYbHesIxpw",
+      "title": "AI Agent Memory: Building Self-Improving Agents",
+      "channel": "Microsoft Developer",
+      "description": "Check out the sample code at http://aka.ms/ai-agents-beginners\n\nAI Agents have amazing capabilities of self-improvement and personalization, but these features need to be built. In this lesson, you will learn how memory management can enable your AI Agents to do amazing things for your users and understand the planning, tools and application needed to manage the different types of memory for AI Agents. \n\nChapters\n00:00 - Introduction \n01:06 - What is Memory for AI Agents?\n02:00 - Different Types of Memory \n04:10 - Methods for Storing Memory for AI Agents\n04:58 - How Memory Helps with Self-Improvement \n05:24 - Code Sample - Mem0 + Semantic Kernel + Azure AI Search \n13:02 - Wrapping Up",
+      "duration": 801,
+      "views": 3394,
+      "likes": 76,
+      "comments": 5,
+      "thumbnail": "https://i.ytimg.com/vi/QrYbHesIxpw/hqdefault.jpg",
+      "published_at": "2025-09-22T18:59:37Z",
+      "url": "https://www.youtube.com/watch?v=QrYbHesIxpw"
+    },
+    {
+      "video_id": "cZsHLYAx8Zc",
+      "title": "Long Term Memory + RAG + MCP + LangGraph = The Key To Powerful Agentic AI",
+      "channel": "Gao Dalie (高達烈)",
+      "description": "#mcp #rag #langgraph #ai #aiagent #python #llm #coding #datascience \n\nIn this Video, I have a super quick tutorial showing you how to create a multi-agent chatbot using LangGraph, MCP, RAG, and long-term memory to build a powerful agent chatbot for your business or personal use.\n\nTimestep :\n00:00 - Ai Agent Combination\n01:18 - Chatbot Demo\n03:29 - Let's start Coding\n04:10 - MCP config Json\n05:10 - History Conversation Agent\n06:24 - Agent Supervisor \n09:00 - Ai Agents (web scraper + file operation)\n11:40 - Conclusion",
+      "duration": 745,
+      "views": 1092,
+      "likes": 38,
+      "comments": 7,
+      "thumbnail": "https://i.ytimg.com/vi/cZsHLYAx8Zc/hqdefault.jpg",
+      "published_at": "2025-09-24T13:19:34Z",
+      "url": "https://www.youtube.com/watch?v=cZsHLYAx8Zc"
+    }
+  ],
+  "logs": [
+    "[Orchestrator] 搜索策略: by_keywords",
+    "[Orchestrator] 第一阶段搜索: 200 个视频（筛选前）",
+    "[Orchestrator] 最终目标数量: 5 个视频（筛选后）",
+    "[Orchestrator] 分页大小: 50 个/页",
+    "[Orchestrator] 时间范围: month",
+    "[Orchestrator] 最低观看量: 500",
+    "[YouTube Crawler] 找到 4 个符合条件的视频",
+    "[Human Review 1] 用户选择了 2 个视频"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "test_summary": {
+    "test_mode": "使用已有测试数据",
+    "routing_decision": "translate",
+    "all_phases_completed": true,
+    "phase1_metadata": true,
+    "phase2_download": true,
+    "phase2_routing": true,
+    "phase2_translation": true
+  },
+  "final_state": {
+    "video_id": "dQw4w9WgXcQ",
+    "title": "Rick Astley - Never Gonna Give You Up (Official Video)",
+    "video_file": "./downloads/dQw4w9WgXcQ.mp4",
+    "subtitle_file": "./downloads/dQw4w9WgXcQ.en.vtt",
+    "chinese_subtitle_file": "./downloads/dQw4w9WgXcQ.en.zh.vtt"
+  },
+  "logs": [
+    "[Phase 1] Orchestrator → YouTube Crawler → Human Review 1 完成",
+    "[Phase 2] Download Agent 完成（使用已有测试数据）",
+    "[Router] 检测到字幕，路由到翻译节点",
+    "[Translation Agent] 完成: 成功 1 个，失败 0 个，跳过 0 个"
+  ]
+}

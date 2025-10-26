@@ -1355,6 +1355,21 @@ class TTSAlignedAgent:
             logger.error(f"保存使用量记录失败: {e}")
 
 
-# 导出实例
-tts_aligned_agent = TTSAlignedAgent()
+# 🔥 LangGraph Agent函数（符合workflow规范）
+def tts_aligned_agent(state: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    TTS Aligned Agent的同步包装函数
+    
+    用于LangGraph workflow集成
+    """
+    import asyncio
+    
+    # 创建agent实例
+    agent = TTSAlignedAgent()
+    
+    # 执行异步任务
+    loop = asyncio.get_event_loop()
+    result_state = loop.run_until_complete(agent.execute(state))
+    
+    return result_state
 

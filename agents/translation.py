@@ -42,18 +42,18 @@ class TranslationAgent:
     async def execute(self, state: Dict[str, Any]) -> Dict[str, Any]:
         """
         执行字幕翻译
-    
-    Args:
-        state: 当前状态
         
-    Returns:
+        Args:
+            state: 当前状态
+            
+        Returns:
             更新后的状态（包含中文字幕文件路径）
-    """
-    logger.info("[Translation Agent] 开始翻译字幕...")
-    
-    selected_videos = state.get("selected_videos", [])
-    
-    if not selected_videos:
+        """
+        logger.info("[Translation Agent] 开始翻译字幕...")
+        
+        selected_videos = state.get("selected_videos", [])
+        
+        if not selected_videos:
             logger.warning("[Translation Agent] 没有选中的视频")
             state["logs"].append("[Translation Agent] 没有选中的视频，跳过翻译")
             return state
@@ -128,68 +128,257 @@ class TranslationAgent:
     
     async def _translate_subtitle(self, subtitle_file: str, video_id: str, title: str) -> str:
         """
-        翻译视频内容为流畅中文（支持长文本分段翻译）
+        🔥 新版：逐句翻译字幕，保留原时间戳（输出VTT格式）
+        
+        核心策略：
+        1. 解析VTT，提取每一句的时间戳和文本
+        2. 提供完整上下文给DeepSeek，但要求逐句翻译并保持一一对应
+        3. 输出中文VTT，保留原时间戳
         
         Args:
-            subtitle_file: 英文字幕文件路径
+            subtitle_file: 英文VTT字幕文件路径
             video_id: 视频ID
             title: 视频标题
             
         Returns:
-            中文翻译文本文件路径
+            中文VTT字幕文件路径（保留时间戳）
         """
         print(f"📖 读取字幕文件...")
         
-        # 读取字幕文件
-        with open(subtitle_file, 'r', encoding='utf-8') as f:
-            subtitle_content = f.read()
+        # 1. 解析VTT，提取时间戳+文本
+        subtitle_entries = self._parse_vtt_with_timestamps(subtitle_file)
+        print(f"📝 解析字幕: {len(subtitle_entries)} 条")
         
-        # 提取纯文本内容（去除时间轴和格式标记）
-        subtitle_text = self._extract_text_from_subtitle(subtitle_content)
+        # 🔥 2. 去重：过滤YouTube渐进显示字幕（只保留完整内容）
+        subtitle_entries = self._deduplicate_subtitles(subtitle_entries)
+        print(f"✨ 去重后: {len(subtitle_entries)} 条（过滤了渐进显示字幕）")
         
-        print(f"📝 提取文本内容: {len(subtitle_text)} 字符")
-        print(f"📝 文本字数（估算）: {len(subtitle_text.split())} 词")
-        logger.info(f"[Translation Agent] 字幕文本长度: {len(subtitle_text)} 字符")
+        # 3. 提取所有英文文本（作为翻译上下文）
+        english_texts = [entry['text'] for entry in subtitle_entries]
+        full_english_text = '\n'.join(english_texts)
         
-        # 🔥 智能翻译：根据长度决定是否分段
-        max_chars_per_chunk = 15000  # 每段最多15000字符（约对应6000 tokens输出）
+        print(f"🌐 调用DeepSeek批量翻译（提供完整上下文）...")
+        print(f"   字幕总数: {len(subtitle_entries)}")
+        print(f"   文本长度: {len(full_english_text)} 字符")
         
-        if len(subtitle_text) <= max_chars_per_chunk:
-            # 短文本：整体翻译
-            print(f"🌐 调用DeepSeek翻译整体内容...")
-            chinese_text = await self._translate_full_content(subtitle_text, title)
-        else:
-            # 长文本：分段翻译 + 合并
-            print(f"📚 文本较长，采用分段翻译策略...")
-            chunks = self._split_text_into_chunks(subtitle_text, max_chars_per_chunk)
-            print(f"   分段数量: {len(chunks)}")
-            
-            translated_chunks = []
-            for i, chunk in enumerate(chunks, 1):
-                print(f"   🌐 翻译第 {i}/{len(chunks)} 段...")
-                translated_chunk = await self._translate_full_content(chunk, title, chunk_index=i, total_chunks=len(chunks))
-                translated_chunks.append(translated_chunk)
-                print(f"      ✅ 完成 ({len(translated_chunk)} 字符)")
-            
-            # 合并所有翻译段落
-            chinese_text = "\n\n".join(translated_chunks)
-            print(f"   ✅ 所有段落翻译完成，已合并")
+        # 3. 批量翻译（提供完整上下文，但要求逐句输出）
+        chinese_texts = await self._translate_with_line_mapping(
+            english_texts=english_texts,
+            title=title
+        )
         
-        # 🔥 输出为纯文本文件（不是VTT格式）
+        # 4. 构建中文VTT（保留原时间戳）
         video_dir = os.path.dirname(subtitle_file)
-        chinese_file = os.path.join(video_dir, f"{video_id}_translated.txt")
+        chinese_vtt_file = os.path.join(video_dir, f"{video_id}_chinese.vtt")
         
-        # 保存流畅的中文全文
-        with open(chinese_file, 'w', encoding='utf-8') as f:
-            f.write(f"# {title}\n\n")
-            f.write(f"## 中文翻译\n\n")
-            f.write(chinese_text)
+        with open(chinese_vtt_file, 'w', encoding='utf-8') as f:
+            # VTT文件头
+            f.write("WEBVTT\n")
+            f.write(f"Kind: captions\n")
+            f.write(f"Language: zh-CN\n\n")
+            
+            # 逐条写入（保留原时间戳）
+            for i, (entry, chinese_text) in enumerate(zip(subtitle_entries, chinese_texts), 1):
+                f.write(f"{i}\n")
+                f.write(f"{entry['start_time']} --> {entry['end_time']}\n")
+                f.write(f"{chinese_text}\n\n")
         
-        logger.info(f"[Translation Agent] 中文翻译已保存: {chinese_file}")
-        print(f"✅ 中文翻译文件: {chinese_file}")
-        print(f"   翻译总长度: {len(chinese_text)} 字符")
+        logger.info(f"[Translation Agent] 中文VTT已保存: {chinese_vtt_file}")
+        print(f"✅ 中文VTT文件: {chinese_vtt_file}")
+        print(f"   字幕总数: {len(chinese_texts)}")
+        print(f"   ✅ 时间戳已保留（与原视频严格对应）")
         
-        return chinese_file
+        return chinese_vtt_file
+    
+    def _deduplicate_subtitles(self, subtitle_entries: List[Dict[str, str]]) -> List[Dict[str, str]]:
+        """
+        去除YouTube渐进显示字幕的重复内容
+        
+        策略：
+        1. 过滤掉时长<0.5秒的字幕（通常是部分内容）
+        2. 对于相邻字幕，如果后一条包含前一条的全部文本，去除前一条
+        
+        Args:
+            subtitle_entries: 原始字幕列表
+            
+        Returns:
+            去重后的字幕列表
+        """
+        if not subtitle_entries:
+            return []
+        
+        # 辅助函数：计算时长（秒）
+        def get_duration(entry):
+            def time_to_seconds(t):
+                # 移除可能的毫秒部分和空格
+                t = t.strip().split()[0] if ' ' in t else t.strip()
+                parts = t.split(':')
+                if len(parts) == 3:
+                    h, m, s = parts
+                    return int(h)*3600 + int(m)*60 + float(s)
+                elif len(parts) == 2:
+                    m, s = parts
+                    return int(m)*60 + float(s)
+                else:
+                    return float(parts[0])
+            
+            start = time_to_seconds(entry['start_time'])
+            end = time_to_seconds(entry['end_time'])
+            return end - start
+        
+        # 第一轮：过滤超短字幕（<0.5秒）
+        filtered = [entry for entry in subtitle_entries if get_duration(entry) >= 0.5]
+        
+        # 第二轮：去除包含关系的重复
+        deduplicated = []
+        for i, entry in enumerate(filtered):
+            # 检查下一条字幕是否包含当前字幕的内容
+            if i < len(filtered) - 1:
+                next_entry = filtered[i + 1]
+                # 如果下一条字幕的文本完全包含当前字幕，跳过当前字幕
+                if entry['text'].strip() in next_entry['text']:
+                    continue
+            
+            deduplicated.append(entry)
+        
+        return deduplicated
+    
+    def _parse_vtt_with_timestamps(self, vtt_file: str) -> List[Dict[str, str]]:
+        """
+        解析VTT文件，提取时间戳和文本
+        
+        Args:
+            vtt_file: VTT文件路径
+            
+        Returns:
+            字幕列表，每条包含 {start_time, end_time, text}
+        """
+        with open(vtt_file, 'r', encoding='utf-8') as f:
+            content = f.read()
+        
+        entries = []
+        lines = content.split('\n')
+        i = 0
+        
+        while i < len(lines):
+            line = lines[i].strip()
+            
+            # 查找时间轴行（包含 -->）
+            if '-->' in line:
+                # 提取时间戳
+                time_parts = line.split('-->')
+                start_time = time_parts[0].strip()
+                end_time = time_parts[1].strip()
+                
+                # 提取文本（下一行）
+                i += 1
+                text_lines = []
+                while i < len(lines) and lines[i].strip():
+                    text = lines[i].strip()
+                    # 去除格式标记
+                    text = re.sub(r'<.*?>', '', text)  # <i>, </i>
+                    text = re.sub(r'\[.*?\]', '', text)  # [Music]
+                    text = re.sub(r'♪.*?♪', '', text)  # ♪ music ♪
+                    text = text.strip()
+                    if text:
+                        text_lines.append(text)
+                    i += 1
+                
+                if text_lines:
+                    entries.append({
+                        'start_time': start_time,
+                        'end_time': end_time,
+                        'text': ' '.join(text_lines)
+                    })
+            
+            i += 1
+        
+        return entries
+    
+    async def _translate_with_line_mapping(
+        self,
+        english_texts: List[str],
+        title: str
+    ) -> List[str]:
+        """
+        批量翻译字幕，保持逐句对应
+        
+        策略：
+        1. 提供完整上下文给DeepSeek
+        2. 要求逐句翻译，输出格式为编号列表
+        3. 解析返回结果，确保一一对应
+        
+        Args:
+            english_texts: 英文字幕列表
+            title: 视频标题
+            
+        Returns:
+            中文字幕列表（与english_texts一一对应）
+        """
+        # 构建编号的英文文本
+        numbered_english = '\n'.join([f"{i+1}. {text}" for i, text in enumerate(english_texts)])
+        
+        # 构建prompt
+        prompt = f"""你是专业的视频字幕翻译专家。
+
+视频标题: {title}
+
+任务: 将以下英文字幕逐句翻译成流畅、自然的中文。
+
+要求:
+1. **必须逐句翻译，保持编号顺序**
+2. 翻译要流畅自然，符合中文表达习惯
+3. 保持专业术语准确性
+4. 理解全文上下文，确保语义连贯
+5. 输出格式: 每行一句，格式为"编号. 中文翻译"
+
+英文字幕 (共{len(english_texts)}句):
+{numbered_english}
+
+请逐句翻译："""
+
+        try:
+            response = self.client.chat.completions.create(
+                model="deepseek-chat",
+                messages=[
+                    {"role": "system", "content": "你是专业的视频字幕翻译专家，擅长将英文字幕翻译成流畅自然的中文。"},
+                    {"role": "user", "content": prompt}
+                ],
+                temperature=1.3,
+                max_tokens=8192
+            )
+            
+            translation_result = response.choices[0].message.content.strip()
+            
+            # 解析翻译结果（提取编号后的文本）
+            chinese_texts = []
+            for line in translation_result.split('\n'):
+                line = line.strip()
+                if not line:
+                    continue
+                
+                # 匹配 "编号. 文本" 格式
+                match = re.match(r'^\d+\.\s*(.+)$', line)
+                if match:
+                    chinese_texts.append(match.group(1).strip())
+            
+            # 验证数量是否匹配
+            if len(chinese_texts) != len(english_texts):
+                logger.warning(f"翻译数量不匹配: 期望{len(english_texts)}条，实际{len(chinese_texts)}条")
+                # 补齐或截断
+                if len(chinese_texts) < len(english_texts):
+                    # 补齐缺失的（直接用原文）
+                    chinese_texts.extend(english_texts[len(chinese_texts):])
+                else:
+                    # 截断多余的
+                    chinese_texts = chinese_texts[:len(english_texts)]
+            
+            return chinese_texts
+            
+        except Exception as e:
+            logger.error(f"翻译失败: {e}")
+            # 失败时返回原文
+            return english_texts
     
     def _split_text_into_chunks(self, text: str, max_chars: int) -> List[str]:
         """

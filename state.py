@@ -32,6 +32,7 @@ class VideoProcessState(TypedDict):
     
     # ========== Cookie Manager ==========
     cookies_file: Optional[str]  # 🔥 Cookies文件路径（用于yt-dlp下载）
+    download_retry_count: int  # 🔥 下载重试次数（用于容错机制）
     
     # ========== 下载后的文件 ==========
     downloaded_videos: List[Dict[str, Any]]  # 已下载的视频文件信息

@@ -266,6 +266,33 @@ async def test_cookie_manager():
     return result_state
 
 
+# 🔥 LangGraph Agent函数（符合workflow规范）
+def cookie_manager_agent(state: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Cookie Manager Agent的同步包装函数
+    
+    用于LangGraph workflow集成
+    """
+    import asyncio
+    
+    # 从state获取配置
+    config = state.get("config", {})
+    cookies_file = config.get("output_dirs", {}).get("downloads", "./downloads") + "/youtube_cookies.txt"
+    
+    # 创建agent实例
+    agent_config = {
+        "cookies_file": cookies_file,
+        "cookie_cache_duration": 3600 * 24  # 24小时
+    }
+    agent = CookieManagerFinal(agent_config)
+    
+    # 执行异步任务
+    loop = asyncio.get_event_loop()
+    result_state = loop.run_until_complete(agent.execute(state))
+    
+    return result_state
+
+
 if __name__ == "__main__":
     logging.basicConfig(
         level=logging.INFO,

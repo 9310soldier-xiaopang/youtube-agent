@@ -437,3 +437,22 @@ def create_tts_text_optimizer_agent(config_path: str = "config/config.yaml") -> 
     
     return TTSTextOptimizerAgent(api_key=api_key, base_url=base_url)
 
+
+# 🔥 LangGraph Agent函数（符合workflow规范）
+def tts_text_optimizer_agent(state: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    TTS Text Optimizer Agent的同步包装函数
+    
+    用于LangGraph workflow集成
+    """
+    import asyncio
+    
+    # 创建agent实例
+    agent = create_tts_text_optimizer_agent()
+    
+    # 执行异步任务
+    loop = asyncio.get_event_loop()
+    result_state = loop.run_until_complete(agent.execute(state))
+    
+    return result_state
+

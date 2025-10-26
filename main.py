@@ -1,152 +1,109 @@
 """
-YouTube视频自动化处理与发布系统 - 主入口
+YouTube视频处理主程序
 
-MVP版本：命令行交互式运行
+完整的LangGraph多Agent系统，包含所有真实Agent和Human-in-the-loop确认点
+
+执行流程：
+Phase 1: 视频搜索与元数据获取
+  - Orchestrator: 解析用户输入
+  - YouTube Crawler: 搜索并获取视频列表
+  - Human Review 1: 人工选择视频 ⏸️
+
+Phase 2: 视频处理
+  - Download: 下载视频和字幕
+  - Transcription: 提取/生成字幕
+  - Translation: 翻译字幕为中文
+  - Summary: 分析并选择关键片段
+  - Video Edit: 剪辑视频
+
+Phase 2.5: TTS处理（核心流程）
+  - TTS Text Optimizer: DeepSeek语义切分
+  - TTS Aligned: 超自然大模型音色TTS
+  - Final Merge: 合成视频和音频
+
+Phase 3: 内容生成
+  - Script Generation: 生成文案
+  - Thumbnail: 生成缩略图
+  - Social Copy: 生成社交媒体文案
+  - Human Review 2: 人工审核发布内容 ⏸️
+
+Phase 4: 发布
+  - Douyin Publisher: 发布到抖音
+  - Xiaohongshu Publisher: 发布到小红书
 """
 
-import yaml
+import os
+import sys
 import logging
-import uuid
-from datetime import datetime
-from workflow import build_video_processing_workflow
-from state import VideoProcessState
+import yaml
+from pathlib import Path
 
 # 配置日志
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('youtube_agent.log'),
-        logging.StreamHandler()
+        logging.FileHandler('main.log', encoding='utf-8'),
+        logging.StreamHandler(sys.stdout)
     ]
 )
 
 logger = logging.getLogger(__name__)
 
 
-def load_config(config_file="config/config.yaml"):
-    """
-    加载配置文件
+def load_config(config_path: str = "config/config.yaml") -> dict:
+    """加载配置文件"""
+    logger.info(f"📖 加载配置文件: {config_path}")
     
-    Args:
-        config_file: 配置文件路径
-        
-    Returns:
-        配置字典
-    """
-    try:
-        with open(config_file, 'r', encoding='utf-8') as f:
-            config = yaml.safe_load(f)
-        logger.info(f"[Main] 配置加载成功: {config_file}")
-        return config
-    except Exception as e:
-        logger.error(f"[Main] 配置加载失败: {str(e)}")
-        raise
-
-
-def prepare_initial_state(config):
-    """
-    准备初始状态
+    if not os.path.exists(config_path):
+        raise FileNotFoundError(f"配置文件不存在: {config_path}")
     
-    Args:
-        config: 配置字典
-        
-    Returns:
-        初始状态字典
-    """
-    session_id = f"session_{uuid.uuid4().hex[:8]}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    with open(config_path, 'r', encoding='utf-8') as f:
+        config = yaml.safe_load(f)
     
-    initial_state = {
-        "user_input": {
-            "search_config": config.get("search_config", {}),
-            "processing_config": config.get("processing_config", {})
-        },
-        "logs": [],
-        "error_messages": [],
-        "session_id": session_id,
-        "current_phase": "Phase 0: 初始化"
-    }
-    
-    logger.info(f"[Main] 会话ID: {session_id}")
-    
-    return initial_state
+    logger.info(f"✅ 配置加载成功")
+    return config
 
 
 def print_banner():
-    """打印欢迎横幅"""
-    banner = """
-╔══════════════════════════════════════════════════════════════╗
-║                                                              ║
-║       YouTube视频自动化处理与发布系统 - MVP v1.0            ║
-║                                                              ║
-║  功能: YouTube视频搜索 → 下载 → 翻译 → 剪辑 → 发布          ║
-║  平台: 抖音、小红书                                          ║
-║                                                              ║
-╚══════════════════════════════════════════════════════════════╝
-"""
-    print(banner)
+    """打印启动横幅"""
+    print("\n" + "=" * 80)
+    print("🎬 YouTube视频处理系统 - LangGraph多Agent架构")
+    print("=" * 80)
+    print("\n📋 完整流程：")
+    print("  Phase 1: 视频搜索与元数据获取")
+    print("  Phase 1.5: 👤 Human Review 1 - 视频选择")
+    print("  Phase 2: 视频下载与处理")
+    print("  Phase 2.5: TTS音频生成（DeepSeek语义切分 + 超自然音色）")
+    print("  Phase 3: 内容生成（文案、缩略图）")
+    print("  Phase 3.5: 👤 Human Review 2 - 发布审核")
+    print("  Phase 4: 发布到平台")
+    print("=" * 80)
+    print()
 
 
-def print_config_summary(config):
-    """打印配置摘要"""
-    search_config = config.get("search_config", {})
-    processing_config = config.get("processing_config", {})
+def get_user_input() -> dict:
+    """获取用户输入的搜索条件"""
+    print("\n📝 请输入搜索条件：")
+    print("-" * 80)
     
-    print("\n" + "="*60)
-    print("当前配置:")
-    print("="*60)
-    print(f"搜索关键词: {', '.join(search_config.get('keywords', []))}")
-    if search_config.get("channel_name"):
-        print(f"目标频道: {search_config['channel_name']}")
-    print(f"获取数量: Top {search_config.get('top_n', 50)}")
-    print(f"时间范围: {search_config.get('time_range', 'week')}")
-    print(f"最低观看: {search_config.get('min_views', 10000)}")
-    print(f"目标时长: {processing_config.get('target_duration', 180)}秒")
-    print(f"发布平台: {', '.join(processing_config.get('platforms', ['douyin']))}")
-    print("="*60)
-
-
-def print_final_summary(state):
-    """打印最终总结"""
-    print("\n" + "="*60)
-    print("执行总结:")
-    print("="*60)
+    # 搜索关键词
+    query = input("🔍 搜索关键词（例如: AI Agent LangGraph）: ").strip()
+    if not query:
+        query = "AI Agent LangGraph MCP"
+        print(f"   使用默认关键词: {query}")
     
-    # 统计信息
-    selected_videos = state.get("selected_videos", [])
-    logs = state.get("logs", [])
-    errors = state.get("error_messages", [])
+    # 视频数量
+    try:
+        max_videos = int(input("📊 最多搜索多少个视频（默认5个）: ").strip() or "5")
+    except:
+        max_videos = 5
+        print(f"   使用默认值: {max_videos}")
     
-    print(f"✅ 处理视频数: {len(selected_videos)}")
-    print(f"📝 日志记录数: {len(logs)}")
-    
-    if errors:
-        print(f"❌ 错误数: {len(errors)}")
-        print("\n错误详情:")
-        for error in errors[:5]:  # 只显示前5个错误
-            print(f"  - {error}")
-    
-    print("\n" + "="*60)
-    
-    # 保存日志
-    log_file = f"session_log_{state['session_id']}.txt"
-    with open(log_file, 'w', encoding='utf-8') as f:
-        f.write(f"会话ID: {state['session_id']}\n")
-        f.write(f"开始时间: {datetime.now()}\n\n")
-        f.write("="*60 + "\n")
-        f.write("日志记录:\n")
-        f.write("="*60 + "\n")
-        for log in logs:
-            f.write(f"{log}\n")
-        
-        if errors:
-            f.write("\n" + "="*60 + "\n")
-            f.write("错误记录:\n")
-            f.write("="*60 + "\n")
-            for error in errors:
-                f.write(f"{error}\n")
-    
-    print(f"📄 详细日志已保存到: {log_file}")
+    return {
+        "query": query,
+        "max_videos": max_videos
+    }
 
 
 def main():
@@ -155,65 +112,249 @@ def main():
         # 打印横幅
         print_banner()
         
-        # 加载配置
+        # Step 1: 加载配置
+        logger.info("Step 1: 加载系统配置...")
         config = load_config()
+        print(f"✅ 配置加载完成\n")
         
-        # 打印配置摘要
-        print_config_summary(config)
+        # Step 2: 获取用户输入
+        logger.info("Step 2: 获取用户输入...")
+        user_input = get_user_input()
+        print(f"\n✅ 用户输入完成")
+        print(f"   搜索关键词: {user_input['query']}")
+        print(f"   视频数量: {user_input['max_videos']}\n")
         
-        # 确认开始
-        confirm = input("\n是否开始处理? (y/n): ").strip().lower()
-        if confirm not in ['y', 'yes']:
-            print("\n❌ 已取消")
-            return
+        # Step 3: 构建Workflow
+        logger.info("Step 3: 构建LangGraph Workflow...")
+        print("🔧 正在构建LangGraph Workflow...")
         
-        # 准备初始状态
-        initial_state = prepare_initial_state(config)
-        
-        # 构建工作流
-        logger.info("[Main] 构建工作流...")
-        print("\n🔧 正在构建工作流...")
+        from workflow import build_video_processing_workflow
         app = build_video_processing_workflow()
         
-        # 运行工作流
-        logger.info("[Main] 开始执行工作流...")
-        print("🚀 开始执行工作流...\n")
+        print(f"✅ Workflow构建完成\n")
         
-        # 配置
-        config_dict = {
-            "configurable": {
-                "thread_id": initial_state["session_id"]
-            }
+        # Step 4: 准备初始状态
+        logger.info("Step 4: 准备初始状态...")
+        
+        # 🔥 按照orchestrator期望的格式构建state
+        initial_state = {
+            "user_input": {
+                "search_config": config.get("search_config", {}),
+                "processing_config": config.get("processing_config", {})
+            },
+            "config": config,  # 保留完整config供其他agent使用
+            "query": user_input["query"],
+            "max_videos": user_input["max_videos"],
+            "videos": [],
+            "selected_videos": [],
+            "logs": [],
+            "error_messages": [],
+            # 🔥 Cookie管理与容错
+            "cookies_file": config.get("output_dirs", {}).get("downloads", "./downloads") + "/youtube_cookies.txt",
+            "download_retry_count": 0,  # 初始化重试计数
         }
         
-        # 执行工作流（LangGraph会在interrupt点自动暂停）
-        for output in app.stream(initial_state, config_dict):
-            # 每个节点执行后的输出
-            for node_name, node_output in output.items():
-                logger.info(f"[Main] 节点 '{node_name}' 执行完成")
+        logger.info(f"初始状态配置: search_config={config.get('search_config', {})}")
+        print(f"✅ 初始状态准备完成\n")
+        
+        # Step 5: 执行Workflow
+        print("=" * 80)
+        print("🚀 开始执行完整流程")
+        print("=" * 80)
+        print()
+        
+        # 创建唯一的thread_id用于状态持久化
+        import uuid
+        thread_id = str(uuid.uuid4())
+        config_obj = {"configurable": {"thread_id": thread_id}}
+        
+        logger.info(f"Thread ID: {thread_id}")
+        
+        # ========== Phase 1: 视频搜索 ==========
+        print("\n" + "🔍" * 40)
+        print("Phase 1: 视频搜索与元数据获取")
+        print("🔍" * 40)
+        
+        result = None
+        for event in app.stream(initial_state, config_obj):
+            node_name = list(event.keys())[0]
+            
+            if node_name == "orchestrator":
+                print(f"\n✅ Orchestrator: 解析用户输入完成")
+            elif node_name == "youtube_crawler":
+                videos = event[node_name].get("video_list", [])
+                print(f"✅ YouTube Crawler: 找到 {len(videos)} 个视频")
+                result = event
+            elif node_name == "__interrupt__":
+                # 到达第一个中断点
+                break
+        
+        # ========== Human Review 1: 视频选择 ==========
+        print("\n" + "👤" * 40)
+        print("Phase 1.5: 👤 Human Review 1 - 视频选择")
+        print("👤" * 40)
+        
+        current_state = app.get_state(config_obj)
+        videos = current_state.values.get("video_list", [])
+        
+        if not videos:
+            print("\n❌ 没有找到任何视频，流程结束")
+            return
+        
+        print(f"\n📺 共找到 {len(videos)} 个视频：")
+        print("-" * 80)
+        for i, video in enumerate(videos, 1):
+            print(f"{i}. {video.get('title', 'Unknown')}")
+            print(f"   视频ID: {video.get('video_id')}")
+            print(f"   频道: {video.get('channel_title')}")
+            print(f"   观看量: {video.get('view_count', 0):,}")
+            print(f"   时长: {video.get('duration', 0)}秒")
+            print()
+        
+        # 用户选择
+        while True:
+            try:
+                choice = input(f"👉 请选择要处理的视频（输入序号 1-{len(videos)}，0取消）: ").strip()
+                choice_idx = int(choice)
                 
-                # 如果遇到interrupt，需要用户交互后继续
-                if node_name in ["human_review_1", "human_review_2"]:
-                    # 人工审核已在节点内部处理，这里继续执行
-                    pass
+                if choice_idx == 0:
+                    print("❌ 用户取消，流程结束")
+                    return
+                
+                if 1 <= choice_idx <= len(videos):
+                    selected_video = videos[choice_idx - 1]
+                    print(f"\n✅ 已选择: {selected_video.get('title')}\n")
+                    break
+                else:
+                    print(f"⚠️  请输入有效的序号（1-{len(videos)}）")
+            except ValueError:
+                print(f"⚠️  请输入数字")
         
-        # 获取最终状态
-        final_state = app.get_state(config_dict).values
+        # 更新状态
+        app.update_state(config_obj, {"selected_videos": [selected_video]})
         
-        # 打印最终总结
-        print_final_summary(final_state)
+        # ========== Phase 2: 视频处理 ==========
+        print("\n" + "⚙️" * 40)
+        print("Phase 2: 视频下载与处理")
+        print("⚙️" * 40)
         
-        print("\n✅ 工作流执行完成!")
+        for event in app.stream(None, config_obj):
+            node_name = list(event.keys())[0]
+            
+            if node_name == "download":
+                print(f"\n✅ Download Agent: 下载完成")
+            elif node_name == "transcription":
+                print(f"✅ Transcription Agent: 字幕提取完成")
+            elif node_name == "translation":
+                print(f"✅ Translation Agent: 字幕翻译完成")
+            elif node_name == "summary":
+                key_segments = event[node_name]["selected_videos"][0].get("key_segments", [])
+                print(f"✅ Summary Agent: 选择了 {len(key_segments)} 个关键片段")
+            elif node_name == "video_edit":
+                print(f"✅ Video Edit Agent: 视频剪辑完成")
+            
+            # ========== Phase 2.5: TTS处理 ==========
+            elif node_name == "tts_optimizer":
+                print(f"\n🎯 TTS Text Optimizer Agent: DeepSeek语义切分完成")
+            elif node_name == "tts_aligned":
+                print(f"🎙️  TTS Aligned Agent: 超自然大模型音色TTS生成完成")
+            elif node_name == "final_merge":
+                video = event[node_name]["selected_videos"][0]
+                final_video = video.get("final_video_file")
+                print(f"🎬 Final Merge Agent: 视频音频合成完成")
+                print(f"   📁 最终视频: {final_video}")
+            
+            # ========== Phase 3: 内容生成 ==========
+            elif node_name == "script_gen":
+                print(f"\n✅ Script Generation Agent: 文案生成完成")
+            elif node_name == "thumbnail":
+                print(f"✅ Thumbnail Agent: 缩略图生成完成")
+            elif node_name == "social_copy":
+                print(f"✅ Social Copy Agent: 社交媒体文案生成完成")
+            elif node_name == "__interrupt__":
+                # 到达第二个中断点
+                break
+        
+        # ========== Human Review 2: 发布审核 ==========
+        print("\n" + "👤" * 40)
+        print("Phase 3.5: 👤 Human Review 2 - 发布审核")
+        print("👤" * 40)
+        
+        current_state = app.get_state(config_obj)
+        selected_videos = current_state.values.get("selected_videos", [])
+        
+        # 🔥 检查是否有视频（避免IndexError）
+        if not selected_videos:
+            logger.warning("⚠️  没有已处理的视频，跳过Human Review 2")
+            print("\n⚠️  没有已处理的视频，流程结束")
+            break
+        
+        video = selected_videos[0]
+        
+        print("\n📋 生成内容预览：")
+        print("-" * 80)
+        print(f"视频: {video.get('final_video_file')}")
+        print(f"文案: {video.get('script', {}).get('content', 'N/A')[:200]}...")
+        print(f"缩略图: {video.get('thumbnail_file', 'N/A')}")
+        print()
+        
+        # 用户审核
+        while True:
+            choice = input("👉 是否批准发布？(y/n): ").strip().lower()
+            if choice in ['y', 'yes']:
+                print(f"\n✅ 审核通过，准备发布\n")
+                app.update_state(config_obj, {"publish_approved": True})
+                break
+            elif choice in ['n', 'no']:
+                print(f"\n❌ 审核未通过，流程结束\n")
+                return
+            else:
+                print("⚠️  请输入 y 或 n")
+        
+        # ========== Phase 4: 发布 ==========
+        print("\n" + "🚀" * 40)
+        print("Phase 4: 发布到平台")
+        print("🚀" * 40)
+        
+        for event in app.stream(None, config_obj):
+            node_name = list(event.keys())[0]
+            
+            if node_name == "douyin_publish":
+                print(f"\n✅ Douyin Publisher: 发布到抖音完成")
+            elif node_name == "xiaohongshu_publish":
+                print(f"✅ Xiaohongshu Publisher: 发布到小红书完成")
+        
+        # ========== 完成 ==========
+        print("\n" + "=" * 80)
+        print("🎉 完整流程执行成功！")
+        print("=" * 80)
+        
+        # 最终状态
+        final_state = app.get_state(config_obj)
+        video = final_state.values.get("selected_videos", [{}])[0]
+        
+        print("\n📊 执行结果：")
+        print("-" * 80)
+        print(f"✅ 视频标题: {video.get('title')}")
+        print(f"✅ 最终视频: {video.get('final_video_file')}")
+        print(f"✅ TTS音频: {video.get('tts_audio_file')}")
+        print(f"✅ 剪辑视频: {video.get('edited_video_file')}")
+        
+        # 打开最终视频
+        final_video = video.get('final_video_file')
+        if final_video and os.path.exists(final_video):
+            print(f"\n🎬 正在打开最终视频...")
+            os.system(f'open "{final_video}"')
         
     except KeyboardInterrupt:
-        print("\n\n⚠️  用户中断")
-        logger.warning("[Main] 用户中断执行")
+        print("\n\n⚠️  用户中断执行")
+        logger.info("用户中断执行")
     except Exception as e:
-        logger.error(f"[Main] 执行失败: {str(e)}", exc_info=True)
+        logger.exception("执行过程中发生错误")
         print(f"\n❌ 执行失败: {str(e)}")
-        print("请查看日志文件获取详细信息: youtube_agent.log")
+        import traceback
+        traceback.print_exc()
 
 
 if __name__ == "__main__":
     main()
-

@@ -7,8 +7,10 @@ from .youtube_crawler import YouTubeCrawlerAgent, youtube_crawler_agent
 from .download import download_agent
 from .transcription import transcription_agent
 from .translation import translation_agent
-from .video_edit import video_edit_agent
+from .video_edit_simple import video_edit_agent
 from .summary import summary_agent
+from .tts_tencent_ssml import tts_agent  # 腾讯云TTS（SSML版，带智能停顿，可调语速）
+from .final_merge import final_merge_agent
 from .script_generation import script_generation_agent
 from .thumbnail import thumbnail_agent
 from .social_copy import social_copy_agent

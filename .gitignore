@@ -29,13 +29,33 @@ env/
 # IDE
 .vscode/
 .idea/
+.cursor/
 *.swp
 *.swo
 *~
 
-# 敏感配置文件（包含API密钥）
+# 敏感配置文件（包含API密钥和凭证）
 config/config.yaml
 config/*_cookies.json
+config/*_cookies.txt
+config/*.key
+config/*.pem
+config/*.p12
+config/*secret*
+config/*token*
+config/*credential*
+config/*password*
+
+# 任何地方的密钥文件
+*secret*.yaml
+*secret*.json
+*secret*.txt
+*credential*.json
+*token*.json
+*.key
+*.pem
+*.p12
+*password*.txt
 
 # Cookies 文件
 *_cookies.txt

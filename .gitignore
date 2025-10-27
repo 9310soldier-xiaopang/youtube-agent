@@ -75,3 +75,10 @@ session_log_*.txt
 # 测试结果文件
 test_translation_result_*.txt
 test_workflow_real_results.json
+
+# TTS 模型文件（体积大，不应提交到仓库）
+asset/
+index-tts/
+
+# 大模型文件
+*.safetensors
